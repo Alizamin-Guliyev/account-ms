@@ -1,0 +1,32 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: account-ms
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/accountdb}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    # data.sql Hibernate cədvəlləri yaratdıqdan SONRA işləsin
+    defer-datasource-initialization: true
+  sql:
+    init:
+      mode: always
+
+jwt:
+  # Base64 formatında, ən azı 256 bit. Prod-da mütləq JWT_SECRET env dəyişəni ilə verin.
+  secret: ${JWT_SECRET:c3VwZXItc2VjcmV0LWtleS1mb3ItYWNjb3VudC1tcy1qd3Qtc2lnbmluZy0yMDI2LWJhbmstYXBw}
+  expiration-seconds: ${JWT_EXPIRATION_SECONDS:3600}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  pattern:
+    level: "%5p [requestId=%X{requestId:-}]"

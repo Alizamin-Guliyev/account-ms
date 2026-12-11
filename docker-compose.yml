@@ -1,0 +1,36 @@
+services:
+  account-db:
+    image: postgres:16-alpine
+    container_name: account-db
+    environment:
+      POSTGRES_DB: accountdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - account-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d accountdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  account-ms:
+    build: .
+    container_name: account-ms
+    ports:
+      - "8081:8081"
+    environment:
+      SERVER_PORT: 8081
+      DB_URL: jdbc:postgresql://account-db:5432/accountdb
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      JWT_SECRET: c3VwZXItc2VjcmV0LWtleS1mb3ItYWNjb3VudC1tcy1qd3Qtc2lnbmluZy0yMDI2LWJhbmstYXBw
+    depends_on:
+      account-db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  account-db-data:
